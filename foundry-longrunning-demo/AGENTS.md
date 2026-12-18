@@ -13,6 +13,9 @@ agent that runs in Foundry Agent Service over the Responses protocol.
 - `src/langchain-azure-resilient-responses/requirements.in` - Direct agent
   dependencies.
 - `src/langchain-azure-resilient-responses/Dockerfile` - Container definition.
+- `src/agentserver-resilient-responses/main.py` - Framework-free long-running
+  agent built directly on the AgentServer SDK (phase checkpoints, recovery,
+  steering, graceful shutdown).
 - `client/` - Textual client for background response recovery, steering,
   cancellation, and human approval.
 
