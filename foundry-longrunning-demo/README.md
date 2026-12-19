@@ -1,4 +1,38 @@
-# What this sample demonstrates
+# Two implementations
+
+| Service | Path | Built on |
+| --- | --- | --- |
+| `agentserver-resilient-responses` | [src/agentserver-resilient-responses](src/agentserver-resilient-responses/main.py) | **AgentServer SDK only** (`azure-ai-agentserver-responses`), following the [long-running agent API reference](https://learn.microsoft.com/azure/foundry/agents/concepts/long-running-agent-reference) |
+| `langchain-azure-resilient-responses-steerable` | [src/langchain-azure-resilient-responses](src/langchain-azure-resilient-responses/main.py) | LangGraph via `langchain_azure_ai.agents.hosting` (the sections below) |
+
+The long-running features are provided by the Agent Server SDK, not LangGraph.
+The SDK-only sample uses `ResponsesServerOptions(resilient_background=True,
+steerable_conversations=True)`, one output item per phase with
+`stream.checkpoint()`, `context.persisted_response` / `context.is_recovery` for
+recovery, and `context.shutdown` / `context.exit_for_recovery()` for graceful
+shutdown. The host configures the file-backed replay stream registry
+automatically. The LangGraph sample reaches the same server options through the
+hosting package, and adds LangGraph checkpoints and `interrupt()` approval.
+
+Run the SDK-only sample locally (offline stub, no model needed):
+
+```powershell
+cd src\agentserver-resilient-responses
+pip install -r requirements.txt
+$env:RESEARCH_MODE = "stub"; python main.py
+```
+
+Kill the process mid-run and restart it: completed phases are not re-executed
+and the same response resumes. Set `RESEARCH_MODE=web` (default) with
+`AZURE_OPENAI_ENDPOINT` and `AZURE_AI_MODEL_DEPLOYMENT_NAME` for real Web Search.
+
+> The `@task` / `@multi_turn_task`, `TaskContext.metadata`, and
+> `conversation_chain_metadata` APIs listed in the reference are not used: with
+> `azure-ai-agentserver-core` 2.2.0 and `-responses` 2.3.0, `TaskContext` has no
+> `metadata` member and the Responses host already provides durable
+> response-level recovery. Revisit when the SDK catches up with the document.
+
+# What this sample demonstrates (LangGraph implementation)
 
 A [LangGraph](https://langchain-ai.github.io/langgraph/) trip-planning agent
 hosted on Microsoft Foundry over the **Responses protocol** using
